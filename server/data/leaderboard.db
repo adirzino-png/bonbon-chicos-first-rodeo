@@ -1,0 +1,2 @@
+{"$$indexCreated":{"fieldName":"user_id","unique":true,"sparse":false}}
+{"$$indexCreated":{"fieldName":"user_id","unique":true}}

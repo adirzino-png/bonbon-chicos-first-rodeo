@@ -1,0 +1,5 @@
+{"$$indexCreated":{"fieldName":"username","unique":true,"sparse":false}}
+{"$$indexCreated":{"fieldName":"email","unique":true,"sparse":false}}
+{"$$indexCreated":{"fieldName":"username","unique":true,"sparse":false}}
+{"$$indexCreated":{"fieldName":"email","unique":true,"sparse":false}}
+{"username":"TestCowboy","usernameLower":"testcowboy","email":"test@bonbon.com","emailLower":"test@bonbon.com","password_hash":"$2b$10$rXqP8CzvYQZ3OLNWgLmpuueprwCnYJgIlDCvOZPsQfNCQoiZ3Oujy","balance":100,"created_at":1776614820147,"_id":"2MyDF0mPvO9VVaTC"}
