@@ -321,9 +321,9 @@ window.addEventListener('orientationchange',()=>setTimeout(resize,200));
 resize();
 
 // ?? Online System ??????????????????????????????????????
-const SERVER_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+const SERVER_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
   ? `http://${window.location.hostname}:3000`
-  : window.location.origin; // production: same origin
+  : 'https://bonbon-server-production.up.railway.app';
 const WS_URL = SERVER_URL.replace(/^http/, 'ws');
 
 let onlineToken = localStorage.getItem('bbToken') || null;
