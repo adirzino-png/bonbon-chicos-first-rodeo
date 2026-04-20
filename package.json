@@ -1,0 +1,13 @@
+{
+  "name": "bonbon-game",
+  "version": "1.0.0",
+  "description": "Banana Bandit: Chico's First Rodeo",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "install": "cd server && npm install --ignore-scripts"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
