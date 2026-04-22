@@ -13,6 +13,8 @@ const users      = store('users');
 const betStats   = store('bet_stats');
 const matches    = store('matches');
 const leaderboard = store('leaderboard');
+const suspicious  = store('suspicious');
+const replays     = store('replays');
 
 // Indexes
 users.ensureIndex({ fieldName: 'username', unique: true, sparse: false });
@@ -20,6 +22,8 @@ users.ensureIndex({ fieldName: 'email',    unique: true, sparse: false });
 betStats.ensureIndex({ fieldName: 'user_id' });
 matches.ensureIndex({ fieldName: 'id', unique: true });
 leaderboard.ensureIndex({ fieldName: 'user_id', unique: true });
+suspicious.ensureIndex({ fieldName: 'user_id' });
+replays.ensureIndex({ fieldName: 'match_id' });
 
 // ── Promisify helpers ────────────────────────────────────────
 const p = (fn) => (...args) => new Promise((res, rej) =>
@@ -27,6 +31,22 @@ const p = (fn) => (...args) => new Promise((res, rej) =>
 );
 
 module.exports = {
+  suspicious: {
+    flag: (doc) => p(suspicious.insert.bind(suspicious))(doc),
+    recent: (limit=100) => new Promise((res,rej) =>
+      suspicious.find({}).sort({ flagged_at:-1 }).limit(limit).exec((err,docs) => err?rej(err):res(docs))
+    ),
+    byUser: (userId) => new Promise((res,rej) =>
+      suspicious.find({ user_id: userId }).sort({ flagged_at:-1 }).exec((err,docs) => err?rej(err):res(docs))
+    ),
+  },
+  replays: {
+    store: (doc) => p(replays.insert.bind(replays))(doc),
+    list: (limit=50) => new Promise((res,rej) =>
+      replays.find({}).sort({ created_at:-1 }).limit(limit).exec((err,docs) => err?rej(err):res(docs))
+    ),
+    findByMatch: (matchId) => p(replays.findOne.bind(replays))({ match_id: matchId }),
+  },
   users: {
     create: (doc) => p(users.insert.bind(users))(doc),
     findByUsername: (username) => p(users.findOne.bind(users))({ usernameLower: username.toLowerCase() }),

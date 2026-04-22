@@ -25,7 +25,18 @@ const db       = require('./db');
 const PORT         = parseInt(process.env.PORT || '3000', 10);
 const JWT_SECRET   = process.env.JWT_SECRET || 'bonbon_dev_secret_CHANGE_ME';
 const STARTING_BAL = parseFloat(process.env.STARTING_BALANCE || '100');
+const ADMIN_TOKEN  = process.env.ADMIN_TOKEN || 'bonbon_admin_CHANGE_ME';
 const SALT_ROUNDS  = 10;
+
+// ── Anti-cheat: in-memory win streak tracker ─────────────────
+const winStreaks = new Map(); // userId → { streak, lastAt }
+function recordResult(userId, isWin) {
+  const cur = winStreaks.get(userId) || { streak: 0, lastAt: 0 };
+  cur.streak = isWin ? cur.streak + 1 : 0;
+  cur.lastAt = Date.now();
+  winStreaks.set(userId, cur);
+  return cur.streak;
+}
 
 if (JWT_SECRET === 'bonbon_dev_secret_CHANGE_ME') {
   console.warn('[WARN] Using default JWT_SECRET — set JWT_SECRET in .env before deploying!');
@@ -210,7 +221,30 @@ app.post('/api/match/finish', auth, async (req, res) => {
     await db.leaderboard.upsert(user._id, user.username, score, levels_cleared || 1, isWin);
     await db.matches.update(match_id, { status:'complete', p1_level: levels_cleared, p1_score: score, payout, completed_at: Date.now() });
 
-    res.json({ payout, balance: newBal, win: isWin });
+    // ── Anti-cheat checks ──
+    const streak = recordResult(user._id, isWin);
+    const flags = [];
+    if (match.bet_amount >= 5 && streak >= 3)
+      flags.push(`win_streak_${streak}_at_$${match.bet_amount}`);
+    if (levels_cleared >= 20 && match.bet_amount > 0)
+      flags.push(`reached_level_${levels_cleared}_bet_$${match.bet_amount}`);
+    const sessionMs = Date.now() - match.created_at;
+    const minExpected = levels_cleared * 25000; // 25s min per level
+    if (levels_cleared >= 5 && match.bet_amount > 0 && sessionMs < minExpected)
+      flags.push(`suspiciously_fast_${Math.round(sessionMs/1000)}s_for_${levels_cleared}_levels`);
+
+    if (flags.length) {
+      const alert = { user_id: user._id, username: user.username, match_id, bet: match.bet_amount, payout, levels_cleared, score, flags, flagged_at: Date.now() };
+      await db.suspicious.flag(alert).catch(()=>{});
+      console.warn('[ANTI-CHEAT]', JSON.stringify(alert));
+    }
+
+    // Store replay for high-level money games
+    if (levels_cleared >= 20 && match.bet_amount > 0) {
+      await db.replays.store({ match_id, user_id: user._id, username: user.username, bet: match.bet_amount, payout, levels_cleared, score, flags, created_at: Date.now() }).catch(()=>{});
+    }
+
+    res.json({ payout, balance: newBal, win: isWin, streak: isWin ? streak : 0 });
   } catch (e) {
     console.error(e);
     res.status(500).json({ error: 'Failed to finish match' });
@@ -220,6 +254,57 @@ app.post('/api/match/finish', auth, async (req, res) => {
 // GET /api/health
 app.get('/api/health', (req, res) => {
   res.json({ status:'ok', players_online: clients.size, queue_length: queue.length, active_rooms: rooms.size });
+});
+
+// POST /api/match/telemetry — client anti-cheat data
+app.post('/api/match/telemetry', auth, async (req, res) => {
+  try {
+    const { match_id, mouse_flags=[], input_flags=[], max_mouse_speed=0, key_timing_sigma=999 } = req.body || {};
+    const flags = [...mouse_flags, ...input_flags];
+    if (!flags.length) return res.json({ ok: true });
+    const alert = {
+      user_id: req.user._id, username: req.user.username, match_id,
+      source: 'client', flags, max_mouse_speed, key_timing_sigma,
+      flagged_at: Date.now(),
+    };
+    await db.suspicious.flag(alert).catch(()=>{});
+    console.warn('[ANTI-CHEAT CLIENT]', JSON.stringify(alert));
+    res.json({ ok: true });
+  } catch(e) { res.status(500).json({ error: 'Failed' }); }
+});
+
+// Admin middleware — requires X-Admin-Token header
+function adminAuth(req, res, next) {
+  if (req.headers['x-admin-token'] !== ADMIN_TOKEN)
+    return res.status(403).json({ error: 'Forbidden' });
+  next();
+}
+
+// GET /api/admin/suspicious — list flagged sessions
+app.get('/api/admin/suspicious', adminAuth, async (req, res) => {
+  try {
+    const limit = Math.min(parseInt(req.query.limit||'100'),500);
+    const flags = await db.suspicious.recent(limit);
+    res.json({ count: flags.length, flags });
+  } catch(e) { res.status(500).json({ error: 'Failed' }); }
+});
+
+// GET /api/admin/replays — list high-level session replays
+app.get('/api/admin/replays', adminAuth, async (req, res) => {
+  try {
+    const list = await db.replays.list(100);
+    res.json({ count: list.length, replays: list });
+  } catch(e) { res.status(500).json({ error: 'Failed' }); }
+});
+
+// GET /api/admin/win-streaks — current in-memory streaks
+app.get('/api/admin/win-streaks', adminAuth, (req, res) => {
+  const streaks = [];
+  for (const [userId, data] of winStreaks) {
+    if (data.streak >= 2) streaks.push({ userId, ...data });
+  }
+  streaks.sort((a,b) => b.streak - a.streak);
+  res.json({ streaks });
 });
 
 // ── WebSocket — Online PvP Matchmaking ───────────────────────
