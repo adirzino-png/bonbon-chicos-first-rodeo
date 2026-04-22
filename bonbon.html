@@ -5293,23 +5293,37 @@ function drawChuckNorrisNPC(){
   ctx.fillStyle='#C4855A';ctx.beginPath();ctx.arc(10,9,4,0,Math.PI*2);ctx.fill();
   ctx.beginPath();ctx.arc(36,9,4,0,Math.PI*2);ctx.fill();
 
-  // ── HAIR: wavy brown (80s style) ──
-  ctx.fillStyle='#6B2E0A';
-  ctx.beginPath();ctx.moveTo(10,-4);ctx.quadraticCurveTo(12,-10,23,-11);ctx.quadraticCurveTo(34,-10,36,-4);ctx.lineTo(36,4);ctx.lineTo(10,4);ctx.closePath();ctx.fill();
-  // Hair wave texture
-  ctx.fillStyle='#7a3a12';
-  ctx.beginPath();ctx.moveTo(11,-2);ctx.quadraticCurveTo(15,-7,20,-6);ctx.quadraticCurveTo(25,-7,28,-4);ctx.stroke();
-  ctx.fillStyle='#8B4A1A';ctx.fillRect(12,-4,4,4);ctx.fillRect(20,-5,4,4);ctx.fillRect(28,-4,4,4);// wave highlights
+  // ── HAIR: thick wavy brown (Walker Texas Ranger 80s style) ──
+  ctx.fillStyle='#5a2208';// darkest base layer
+  ctx.beginPath();ctx.moveTo(8,-2);ctx.quadraticCurveTo(10,-14,23,-16);ctx.quadraticCurveTo(36,-14,38,-2);ctx.lineTo(38,6);ctx.lineTo(8,6);ctx.closePath();ctx.fill();
+  // Mid brown layer with wave shape
+  ctx.fillStyle='#7a3210';
+  ctx.beginPath();ctx.moveTo(9,0);ctx.quadraticCurveTo(12,-12,23,-14);ctx.quadraticCurveTo(34,-12,37,0);ctx.lineTo(37,4);ctx.lineTo(9,4);ctx.closePath();ctx.fill();
+  // Wave highlights — lighter sections
+  ctx.fillStyle='#9B4A1A';
+  ctx.beginPath();ctx.moveTo(10,-2);ctx.quadraticCurveTo(14,-9,19,-8);ctx.quadraticCurveTo(23,-10,27,-8);ctx.quadraticCurveTo(32,-6,35,-2);ctx.lineTo(35,2);ctx.lineTo(10,2);ctx.closePath();ctx.fill();
+  // Individual wave highlight blocks
+  ctx.fillStyle='#C06030';ctx.fillRect(11,-4,5,4);ctx.fillRect(20,-6,5,4);ctx.fillRect(29,-4,5,4);
+  // Hair parting area (slight separation)
+  ctx.fillStyle='#4a1a06';ctx.fillRect(21,-14,4,14);
 
-  // ── BEARD: brown goatee/full beard ──
+  // ── BEARD: full thick brown beard ──
+  // Beard base — wide, full coverage
   ctx.fillStyle='#7B3E18';
-  ctx.beginPath();ctx.moveTo(11,12);ctx.quadraticCurveTo(12,22,23,24);ctx.quadraticCurveTo(34,22,35,12);ctx.lineTo(35,16);ctx.lineTo(11,16);ctx.closePath();ctx.fill();
-  ctx.beginPath();ctx.ellipse(23,21,10,7,0,0,Math.PI*2);ctx.fill();// chin beard
-  ctx.fillStyle='#6B3010';// darker beard shadow
-  ctx.beginPath();ctx.ellipse(23,22,6,4,0,0,Math.PI*2);ctx.fill();
-  // Mustache
-  ctx.fillStyle='#6B3010';ctx.fillRect(15,14,16,4);
-  ctx.beginPath();ctx.moveTo(16,14);ctx.quadraticCurveTo(23,12,30,14);ctx.lineTo(30,16);ctx.quadraticCurveTo(23,14,16,16);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(8,10);ctx.quadraticCurveTo(6,26,23,30);ctx.quadraticCurveTo(40,26,38,10);ctx.lineTo(38,14);ctx.lineTo(8,14);ctx.closePath();ctx.fill();
+  // Chin beard — full round shape
+  ctx.beginPath();ctx.ellipse(23,24,13,10,0,0,Math.PI*2);ctx.fill();
+  // Beard shadow/depth
+  ctx.fillStyle='#5a2c10';
+  ctx.beginPath();ctx.ellipse(23,25,8,6,0,0,Math.PI*2);ctx.fill();
+  // Beard highlight (slight sheen on top)
+  ctx.fillStyle='#9B5025';
+  ctx.beginPath();ctx.ellipse(20,18,6,4,-0.2,0,Math.PI*2);ctx.fill();
+  // Mustache (prominent, over mouth area)
+  ctx.fillStyle='#6B3010';
+  ctx.beginPath();ctx.moveTo(13,12);ctx.quadraticCurveTo(23,10,33,12);ctx.lineTo(33,16);ctx.quadraticCurveTo(23,14,13,16);ctx.closePath();ctx.fill();
+  // Mustache highlight
+  ctx.fillStyle='#9B5025';ctx.fillRect(16,12,14,3);
 
   // ── EYES ──
   ctx.fillStyle='#2a1506';ctx.beginPath();ctx.arc(18,7,3,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(28,7,3,0,Math.PI*2);ctx.fill();
@@ -5409,46 +5423,47 @@ function drawDJKhaledNPC(){
   for(let fi=0;fi<4;fi++){ctx.fillRect(-10,-34+fi*6,4,4);}// faders
   for(let fi=0;fi<3;fi++){ctx.beginPath();ctx.arc(8,-32+fi*8,3,0,Math.PI*2);ctx.fill();}// knobs
 
-  // ── BODY: teal tracksuit jacket ──
-  // Wide body (stocky, big guy)
-  ctx.fillStyle='#3a9080';// teal jacket body
-  ctx.fillRect(-30,0,60,55);
-  // Jacket shadow sides
-  ctx.fillStyle='#2a6860';ctx.fillRect(-30,0,12,55);ctx.fillRect(18,0,12,55);
-  // White/light-blue checkerboard trim on sleeves
-  const checkSize=4;
-  for(let ci=0;ci<8;ci++){
-    for(let ri=0;ri<3;ri++){
-      ctx.fillStyle=(ci+ri)%2===0?'#C8E8F0':'#3a9080';
-      ctx.fillRect(-44+ri*checkSize,10+ci*checkSize,checkSize,checkSize);// left sleeve trim
-      ctx.fillRect(32+ri*checkSize,10+ci*checkSize,checkSize,checkSize);// right sleeve trim
-    }
-  }
-  // Purple hoodie/inner shirt visible at front opening
-  ctx.fillStyle='#5530A0';ctx.fillRect(-10,2,20,50);
-  // White t-shirt at collar
-  ctx.fillStyle='#F0F0F0';ctx.fillRect(-8,2,16,12);
-  // Jacket lapels over inner shirt
-  ctx.fillStyle='#3a9080';ctx.fillRect(-30,0,22,28);ctx.fillRect(8,0,22,28);
-  ctx.fillStyle='#2a6860';
-  ctx.beginPath();ctx.moveTo(-30,0);ctx.lineTo(-8,20);ctx.lineTo(-8,0);ctx.closePath();ctx.fill();
-  ctx.beginPath();ctx.moveTo(30,0);ctx.lineTo(8,20);ctx.lineTo(8,0);ctx.closePath();ctx.fill();
+  // ── BODY: teal/blue-green tracksuit jacket (wide, stocky) ──
+  ctx.fillStyle='#2E8878';// teal jacket body
+  ctx.fillRect(-32,0,64,58);
+  // Jacket shading sides
+  ctx.fillStyle='#1E6055';ctx.fillRect(-32,0,14,58);ctx.fillRect(18,0,14,58);
+  // Center highlight
+  ctx.fillStyle='#3a9888';ctx.fillRect(-6,0,12,58);
+  // Purple inner shirt visible at chest opening
+  ctx.fillStyle='#5028A0';ctx.fillRect(-10,2,20,54);
+  ctx.fillStyle='#6035B8';ctx.fillRect(-6,4,12,10);// shirt lighter area at collar
+  // White undershirt at collar
+  ctx.fillStyle='#F0F2F5';ctx.fillRect(-6,2,12,8);
+  // Jacket lapels — teal over shirt
+  ctx.fillStyle='#2E8878';
+  ctx.beginPath();ctx.moveTo(-32,0);ctx.lineTo(-10,22);ctx.lineTo(-10,0);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(32,0);ctx.lineTo(10,22);ctx.lineTo(10,0);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#1E6055';// lapel shadow
+  ctx.beginPath();ctx.moveTo(-32,0);ctx.lineTo(-10,22);ctx.lineTo(-12,0);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(32,0);ctx.lineTo(10,22);ctx.lineTo(12,0);ctx.closePath();ctx.fill();
+
+  // ── CHECKERBOARD SLEEVE TRIM (teal + white, 4px blocks) ──
+  const cs=4;
+  // Left sleeve trim strip (3 columns wide)
+  for(let ci=0;ci<10;ci++){for(let ri=0;ri<3;ri++){ctx.fillStyle=(ci+ri)%2===0?'#D0EEF0':'#2E8878';ctx.fillRect(-46+ri*cs,6+ci*cs,cs,cs);}}
+  // Right sleeve trim strip
+  for(let ci=0;ci<10;ci++){for(let ri=0;ri<3;ri++){ctx.fillStyle=(ci+ri)%2===0?'#D0EEF0':'#2E8878';ctx.fillRect(34+ri*cs,6+ci*cs,cs,cs);}}
 
   // ── ARMS ──
-  // Left arm (holding microphone)
-  ctx.fillStyle='#3a9080';ctx.fillRect(-46,4,18,40);
-  // Left sleeve checkers extended
-  for(let ci=0;ci<8;ci++){for(let ri=0;ri<3;ri++){ctx.fillStyle=(ci+ri)%2===0?'#C8E8F0':'#3a9080';ctx.fillRect(-46+ri*checkSize,4+ci*checkSize,checkSize,checkSize);}}
+  // Left arm (holding microphone down)
+  ctx.fillStyle='#2E8878';ctx.fillRect(-48,4,18,44);
+  ctx.fillStyle='#1E6055';ctx.fillRect(-48,4,6,44);// shadow
   // Left hand (skin)
-  ctx.fillStyle='#C8905A';ctx.beginPath();ctx.ellipse(-36,46,8,8,0,0,Math.PI*2);ctx.fill();
-  // Right arm (index finger pointing up)
-  ctx.fillStyle='#3a9080';ctx.fillRect(28,4,18,40);
-  for(let ci=0;ci<8;ci++){for(let ri=0;ri<3;ri++){ctx.fillStyle=(ci+ri)%2===0?'#C8E8F0':'#3a9080';ctx.fillRect(28+ri*checkSize,4+ci*checkSize,checkSize,checkSize);}}
+  ctx.fillStyle='#C8905A';ctx.beginPath();ctx.ellipse(-38,50,9,8,0,0,Math.PI*2);ctx.fill();
+  // Right arm (pointing up — elbow bent)
+  ctx.fillStyle='#2E8878';ctx.fillRect(30,4,18,44);
+  ctx.fillStyle='#1E6055';ctx.fillRect(42,4,6,44);// shadow
   // Right hand
-  ctx.fillStyle='#C8905A';ctx.beginPath();ctx.ellipse(38,44,8,8,0,0,Math.PI*2);ctx.fill();
-  // Index finger pointing UP
-  ctx.fillStyle='#C8905A';ctx.fillRect(35,22,6,24);// finger
-  ctx.beginPath();ctx.arc(38,22,3,0,Math.PI*2);ctx.fill();// fingertip
+  ctx.fillStyle='#C8905A';ctx.beginPath();ctx.ellipse(38,28,8,9,0,0,Math.PI*2);ctx.fill();
+  // Index finger pointing UP (prominent)
+  ctx.fillStyle='#C8905A';ctx.fillRect(35,4,7,26);// finger shaft
+  ctx.beginPath();ctx.arc(38,4,4,0,Math.PI*2);ctx.fill();// fingertip round
 
   // ── MAJOR KEY TAG on right hand ──
   ctx.fillStyle='#F5E8B0';ctx.fillRect(32,38,22,16);
@@ -5696,41 +5711,109 @@ function drawElonMuskNPC(){
     const E=sc.elon;
     const ey=E.y-sc.elonRise;
     ctx.save();ctx.translate(E.x,ey);
-    // Body — dark navy suit (slightly stocky)
-    ctx.fillStyle='#0a0a2a';ctx.fillRect(2,28,40,44);// jacket
-    ctx.fillStyle='#FFF';ctx.fillRect(12,30,16,8);// shirt
-    ctx.fillStyle='#8B0000';ctx.fillRect(18,30,4,20);// tie
-    ctx.fillStyle='#0a0a2a';ctx.fillRect(2,28,10,44);ctx.fillRect(32,28,10,44);// lapels
-    // Legs
-    ctx.fillStyle='#050518';ctx.fillRect(6,68,14,22);ctx.fillRect(22,68,14,22);
-    ctx.fillStyle='#1a1a2a';ctx.fillRect(4,86,16,6);ctx.fillRect(20,86,16,6);// shoes
-    // Head — round, slightly jowly
-    ctx.fillStyle='#D4956A';ctx.beginPath();ctx.arc(22,14,17,0,Math.PI*2);ctx.fill();
-    // Receding dark hair with grey temples
-    ctx.fillStyle='#2a1a0a';ctx.fillRect(8,-2,28,10);
-    ctx.fillStyle='#888';ctx.fillRect(8,-2,5,8);ctx.fillRect(31,-2,5,8);// grey temples
-    // Eyes — small, close-set
-    ctx.fillStyle='#3a2a1a';ctx.beginPath();ctx.arc(16,12,3,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(28,12,3,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#FFF';ctx.beginPath();ctx.arc(15,11,1,0,Math.PI*2);ctx.fill();// catchlight
-    // Nose — broader
-    ctx.fillStyle='#C07040';ctx.fillRect(19,16,6,5);ctx.fillRect(17,18,3,3);ctx.fillRect(24,18,3,3);
-    // Jowls / chubby cheeks
-    ctx.fillStyle='#D4956A';ctx.beginPath();ctx.ellipse(8,20,7,9,0.2,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(36,20,7,9,-0.2,0,Math.PI*2);ctx.fill();
-    // Smirk
-    ctx.strokeStyle='#8B5A30';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(14,24);ctx.quadraticCurveTo(22,28,30,24);ctx.stroke();
-    // Arms
-    ctx.fillStyle='#0a0a2a';ctx.fillRect(-8,32,12,10);ctx.fillRect(36,32,12,10);
-    ctx.fillStyle='#D4956A';ctx.fillRect(-9,40,12,10);ctx.fillRect(37,40,12,10);
+
+    // ── SHADOW ──
+    ctx.fillStyle='rgba(0,0,0,0.25)';ctx.beginPath();ctx.ellipse(22,92,20,4,0,0,Math.PI*2);ctx.fill();
+
+    // ── LEGS: dark charcoal trousers ──
+    ctx.fillStyle='#111827';ctx.fillRect(5,66,16,26);ctx.fillRect(23,66,16,26);
+    ctx.fillStyle='#0d1420';ctx.fillRect(5,66,6,26);ctx.fillRect(23,66,6,26);// shadow side
+    ctx.fillStyle='rgba(255,255,255,0.06)';ctx.fillRect(13,68,3,22);ctx.fillRect(31,68,3,22);// crease
+
+    // ── BLACK POLISHED SHOES ──
+    ctx.fillStyle='#0a0a0a';ctx.fillRect(3,89,20,8);ctx.fillRect(21,89,20,8);
+    ctx.fillStyle='#1a1a1a';ctx.fillRect(3,89,20,3);ctx.fillRect(21,89,20,3);// top shine
+    ctx.fillStyle='rgba(255,255,255,0.15)';ctx.fillRect(5,89,8,2);ctx.fillRect(23,89,8,2);// shoe gloss
+
+    // ── DARK NAVY SUIT JACKET ──
+    // Main jacket body
+    ctx.fillStyle='#0f1525';ctx.fillRect(2,26,40,42);
+    // Shadow/depth on sides
+    ctx.fillStyle='#080d18';ctx.fillRect(2,26,10,42);ctx.fillRect(32,26,10,42);
+    // Jacket highlight stripe
+    ctx.fillStyle='#1a2540';ctx.fillRect(12,26,20,2);
+    // White shirt chest (visible between lapels)
+    ctx.fillStyle='#EEEEF4';ctx.fillRect(14,28,16,36);
+    // Purple-blue plaid tie
+    ctx.fillStyle='#4a3580';ctx.fillRect(19,28,6,28);
+    ctx.fillStyle='#3a2568';ctx.fillRect(20,30,4,2);ctx.fillRect(20,34,4,2);ctx.fillRect(20,38,4,2);ctx.fillRect(20,42,4,2);// tie horizontal lines
+    ctx.fillStyle='#5a45A0';ctx.fillRect(21,28,2,28);// tie vertical highlight
+    ctx.fillStyle='#2a1a58';ctx.fillRect(22,28,4,6);// tie knot top
+    // Left lapel
+    ctx.fillStyle='#0f1525';
+    ctx.beginPath();ctx.moveTo(2,26);ctx.lineTo(14,38);ctx.lineTo(14,26);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(2,26);ctx.lineTo(14,26);ctx.lineTo(14,42);ctx.lineTo(2,68);ctx.closePath();ctx.fill();
+    // Right lapel
+    ctx.beginPath();ctx.moveTo(42,26);ctx.lineTo(30,38);ctx.lineTo(30,26);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(42,26);ctx.lineTo(30,26);ctx.lineTo(30,42);ctx.lineTo(42,68);ctx.closePath();ctx.fill();
+    // Lapel edge highlight
+    ctx.fillStyle='#1e2e4a';
+    ctx.fillRect(2,26,2,42);ctx.fillRect(40,26,2,42);
+    // Shirt collar points
+    ctx.fillStyle='#EEEEF4';ctx.fillRect(14,26,6,6);ctx.fillRect(24,26,6,6);
+    // White shirt cuffs visible below sleeves
+    ctx.fillStyle='#EEEEF4';ctx.fillRect(-10,48,12,4);ctx.fillRect(42,48,12,4);
+
+    // ── ARMS ──
+    ctx.fillStyle='#0f1525';ctx.fillRect(-10,30,13,24);ctx.fillRect(41,30,13,24);
+    ctx.fillStyle='#080d18';ctx.fillRect(-10,30,4,24);ctx.fillRect(50,30,4,24);// arm shadow
+
+    // ── NECK ──
+    ctx.fillStyle='#C8855A';ctx.fillRect(17,18,10,10);
+
+    // ── HEAD: slightly wide, confident ──
+    ctx.fillStyle='#C8855A';ctx.beginPath();ctx.ellipse(22,10,17,18,0,0,Math.PI*2);ctx.fill();
+    // Face highlight
+    ctx.fillStyle='rgba(220,180,140,0.35)';ctx.beginPath();ctx.ellipse(19,6,9,12,0.05,0,Math.PI*2);ctx.fill();
+    // Jowl / cheek definition
+    ctx.fillStyle='#B87545';ctx.beginPath();ctx.ellipse(7,16,6,8,0.15,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(37,16,6,8,-0.15,0,Math.PI*2);ctx.fill();
+    // Ears
+    ctx.fillStyle='#B87545';ctx.beginPath();ctx.arc(6,11,4,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(38,11,4,0,Math.PI*2);ctx.fill();
+
+    // ── BROWN HAIR — side parted, slightly wavy quiff ──
+    ctx.fillStyle='#4a2408';// dark brown base
+    // Back/sides
+    ctx.fillRect(6,-4,32,14);
+    // Quiff volume on top-left (side part on left)
+    ctx.beginPath();ctx.moveTo(6,-4);ctx.quadraticCurveTo(10,-12,18,-10);ctx.quadraticCurveTo(26,-13,36,-6);ctx.lineTo(36,-2);ctx.lineTo(6,-2);ctx.closePath();ctx.fill();
+    // Hair highlight waves (lighter brown)
+    ctx.fillStyle='#6a3a14';
+    ctx.beginPath();ctx.moveTo(8,-2);ctx.quadraticCurveTo(14,-9,22,-8);ctx.quadraticCurveTo(28,-9,34,-4);ctx.lineTo(34,0);ctx.lineTo(8,0);ctx.closePath();ctx.fill();
+    // Top highlight strand
+    ctx.fillStyle='#8a5220';ctx.fillRect(14,-6,10,4);
+    // Side part line
+    ctx.fillStyle='#3a1c06';ctx.fillRect(12,-4,2,10);
+
+    // ── EYEBROWS ──
+    ctx.fillStyle='#3a1a06';ctx.fillRect(13,2,9,2.5);ctx.fillRect(24,2,9,2.5);
+
+    // ── EYES — dark hazel, slightly narrow/confident ──
+    ctx.fillStyle='#FFF';ctx.beginPath();ctx.ellipse(17,9,4,3,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(29,9,4,3,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#2a1808';ctx.beginPath();ctx.arc(17,9,2.5,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(29,9,2.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#FFF';ctx.beginPath();ctx.arc(16,8,1,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(28,8,1,0,Math.PI*2);ctx.fill();// catchlight
+
+    // ── NOSE ──
+    ctx.fillStyle='#A86840';ctx.fillRect(20,13,5,5);ctx.fillRect(18,16,4,3);ctx.fillRect(23,16,4,3);
+
+    // ── CONFIDENT SMIRK ──
+    ctx.strokeStyle='#8a5030';ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.moveTo(15,22);ctx.quadraticCurveTo(22,26,31,23);ctx.stroke();
+    // Slight smile line on right cheek
+    ctx.strokeStyle='rgba(150,80,40,0.4)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(30,21);ctx.quadraticCurveTo(33,23,32,25);ctx.stroke();
+
     // Phone to ear if in call phase
     if(sc.phase==='call'||sc.phase==='land'){
-      ctx.fillStyle='#111';ctx.fillRect(-10,4,8,14);// phone
-      ctx.fillStyle='#333';ctx.fillRect(-9,5,6,4);// screen
+      ctx.fillStyle='#111';ctx.fillRect(-12,2,8,16);// phone
+      ctx.fillStyle='#222';ctx.fillRect(-11,3,6,6);// screen glow
+      ctx.fillStyle='#00AAFF';ctx.fillRect(-11,3,6,6);ctx.globalAlpha=0.4;ctx.fillRect(-11,3,6,6);ctx.globalAlpha=1;
     }
     // Remote button if in button phase
     if(sc.phase==='button'){
       const rb=Math.floor(sc.beamT/8)%2===0;
-      ctx.fillStyle='#444';ctx.fillRect(34,40,14,10);// remote body
-      ctx.fillStyle=rb?'#FF0000':'#AA0000';ctx.beginPath();ctx.arc(41,45,4,0,Math.PI*2);ctx.fill();// red button
+      ctx.fillStyle='#333';ctx.fillRect(35,38,16,12);ctx.fillStyle='#555';ctx.fillRect(36,39,14,5);
+      ctx.fillStyle=rb?'#FF2200':'#AA0000';ctx.beginPath();ctx.arc(43,47,5,0,Math.PI*2);ctx.fill();
+      if(rb){ctx.fillStyle='rgba(255,0,0,0.3)';ctx.beginPath();ctx.arc(43,47,9,0,Math.PI*2);ctx.fill();}
     }
     ctx.restore();
   }
@@ -8248,11 +8331,36 @@ function drawCobraTate(){
     bodyGrad.addColorStop(0.45,'#0a0a0a');
     bodyGrad.addColorStop(1,'#050505');
     ctx.fillStyle=bodyGrad; ctx.fill();
-    // Orange body stripe (Chiron Sport two-tone)
-    ctx.strokeStyle='#FF6B00'; ctx.lineWidth=3;
+    // ── ORANGE BODY STRIPES (Veyron Super Sport two-tone) ──
+    // Wide rocker panel stripe along bottom
+    ctx.fillStyle='#FF5500';
+    ctx.fillRect(cx+RWX+WR+2, cy+CH-16, FWX-RWX-WR*2-4, 10);
+    // Orange front fascia/bumper lower section
+    ctx.fillStyle='#FF5500';
     ctx.beginPath();
-    ctx.moveTo(cx+22, cy+CH-20); ctx.lineTo(cx+CW*0.78, cy+CH-20);
-    ctx.stroke();
+    ctx.moveTo(cx+CW*0.82, cy+CH-20);
+    ctx.lineTo(cx+CW, cy+CH-20);
+    ctx.lineTo(cx+CW, WY-5);
+    ctx.lineTo(cx+CW*0.82, WY-5);
+    ctx.closePath(); ctx.fill();
+    // Orange hood stripe (comes from side over the hood)
+    ctx.fillStyle='#FF5500';
+    ctx.beginPath();
+    ctx.moveTo(cx+CW*0.76, cy+CH-20);ctx.lineTo(cx+CW*0.90, cy+CH-32);
+    ctx.lineTo(cx+CW*0.92, cy+CH-28);ctx.lineTo(cx+CW*0.79, cy+CH-16);
+    ctx.closePath(); ctx.fill();
+    // Rear diffuser orange accent strip
+    ctx.fillStyle='#FF5500';ctx.fillRect(cx+6, cy+CH-6, 20, 4);
+    // ── LARGE REAR WING / SPOILER ──
+    // Wing mount pillars
+    ctx.fillStyle='#1a1a1a';ctx.fillRect(cx+10, cy+6, 5, 18);ctx.fillRect(cx+30, cy+6, 5, 18);
+    // Wing main blade (black with orange edge)
+    ctx.fillStyle='#0d0d0d';ctx.fillRect(cx+4, cy+2, 36, 8);
+    ctx.fillStyle='#FF5500';ctx.fillRect(cx+4, cy+2, 36, 2);// orange top edge
+    ctx.fillStyle='#FF5500';ctx.fillRect(cx+4, cy+9, 36, 1);// orange bottom edge
+    // Wing end plates
+    ctx.fillStyle='#111';ctx.fillRect(cx+2, cy+1, 5, 10);ctx.fillRect(cx+37, cy+1, 5, 10);
+    ctx.fillStyle='#FF5500';ctx.fillRect(cx+2, cy+1, 1, 10);ctx.fillRect(cx+41, cy+1, 1, 10);
 
     // ── Carbon-fibre hood NACA duct ──
     ctx.fillStyle='#111';
@@ -8364,37 +8472,45 @@ function drawCobraTate(){
     ctx.lineTo(cx+CW*0.68, cy+10); ctx.lineTo(cx+65, cy+12);
     ctx.closePath(); ctx.fill();
 
-    // ── Wheels ──
+    // ── Wheels — orange spokes (Veyron Super Sport style) ──
     const drawChironWheel=(wx,wy)=>{
       const spokes=10;
       const spin=cobraT2*0.08;
-      // Tyre
-      ctx.fillStyle='#0a0a0a';
-      ctx.beginPath(); ctx.arc(wx,wy,WR,0,Math.PI*2); ctx.fill();
-      // Rim base
-      const rimG=ctx.createRadialGradient(wx,wy,0,wx,wy,WR-2);
-      rimG.addColorStop(0,'#b8b8b8');
-      rimG.addColorStop(0.6,'#888');
-      rimG.addColorStop(1,'#555');
-      ctx.fillStyle=rimG;
-      ctx.beginPath(); ctx.arc(wx,wy,WR-2,0,Math.PI*2); ctx.fill();
-      // Spokes
-      ctx.strokeStyle='#c8c8c8'; ctx.lineWidth=1.8;
+      // Tyre (fat black rubber)
+      ctx.fillStyle='#080808';
+      ctx.beginPath(); ctx.arc(wx,wy,WR+1,0,Math.PI*2); ctx.fill();
+      // Orange rim base
+      ctx.fillStyle='#E85500';
+      ctx.beginPath(); ctx.arc(wx,wy,WR-1,0,Math.PI*2); ctx.fill();
+      // Darker orange inner dish
+      ctx.fillStyle='#C84400';
+      ctx.beginPath(); ctx.arc(wx,wy,WR-4,0,Math.PI*2); ctx.fill();
+      // Bright orange spokes
+      ctx.strokeStyle='#FF6600'; ctx.lineWidth=2.5;
       for(let si=0;si<spokes;si++){
         const a=spin+si*(Math.PI*2/spokes);
+        ctx.beginPath();
+        ctx.moveTo(wx+Math.cos(a)*3.5, wy+Math.sin(a)*3.5);
+        ctx.lineTo(wx+Math.cos(a)*(WR-2), wy+Math.sin(a)*(WR-2));
+        ctx.stroke();
+      }
+      // Spoke highlight
+      ctx.strokeStyle='#FF8C00'; ctx.lineWidth=1;
+      for(let si=0;si<spokes;si++){
+        const a=spin+si*(Math.PI*2/spokes)+0.04;
         ctx.beginPath();
         ctx.moveTo(wx+Math.cos(a)*3.5, wy+Math.sin(a)*3.5);
         ctx.lineTo(wx+Math.cos(a)*(WR-3), wy+Math.sin(a)*(WR-3));
         ctx.stroke();
       }
-      // Centre cap with Bugatti logo colours
-      ctx.fillStyle='#111';
-      ctx.beginPath(); ctx.arc(wx,wy,3,0,Math.PI*2); ctx.fill();
-      ctx.fillStyle='#FF6B00';
-      ctx.beginPath(); ctx.arc(wx,wy,1.8,0,Math.PI*2); ctx.fill();
-      // Tyre sidewall highlight
-      ctx.strokeStyle='rgba(255,255,255,0.12)'; ctx.lineWidth=1.5;
-      ctx.beginPath(); ctx.arc(wx,wy,WR-0.5,-Math.PI*0.8,Math.PI*0.8); ctx.stroke();
+      // Centre cap black
+      ctx.fillStyle='#0a0a0a';
+      ctx.beginPath(); ctx.arc(wx,wy,4,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#FF6600';
+      ctx.beginPath(); ctx.arc(wx,wy,2.5,0,Math.PI*2); ctx.fill();
+      // Tyre sidewall subtle highlight
+      ctx.strokeStyle='rgba(255,255,255,0.1)'; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.arc(wx,wy,WR,-Math.PI*0.7,Math.PI*0.7); ctx.stroke();
     };
     drawChironWheel(FWX, WY);
     drawChironWheel(RWX, WY);
@@ -11604,73 +11720,116 @@ function drawMonkey(){
     else if(P.weapon==='alien_gun'){px(28,26+y0+hO,5,14,'#8B5A2B');px(30,27+y0+hO,20,12,'#220033');px(30,27+y0+hO,6,12,'#FF00FF');px(46,27+y0+hO,8,12,'#FF00FF');}
     else if(P.weapon==='flamethrower'){
       const yb=y0+hO;
-      // ── FUEL TANK (pixel art barrel, mounted behind) ──
-      const tx=-18; // tank x offset
-      // Tank black outline/cap top
-      px(tx,6+yb,14,4,'#111');
-      px(tx+1,4+yb,12,4,'#222');
-      // Tank body - dark brown wood barrel shape
-      px(tx,10+yb,14,26,'#5a2e0e');
-      px(tx+2,10+yb,10,26,'#7a3e14');  // lighter center
-      px(tx+3,12+yb,8,4,'#8B4A1A');   // top highlight band
-      // Metal strap bands (gray)
-      px(tx,16+yb,14,3,'#707070');
-      px(tx+1,17+yb,12,1,'#909090'); // strap highlight
-      px(tx,24+yb,14,3,'#707070');
-      px(tx+1,25+yb,12,1,'#909090');
-      // Tank cap connector piece (dark metal, top left)
-      px(tx-2,8+yb,4,8,'#555');
-      px(tx-2,8+yb,2,8,'#777'); // highlight
-      // ── HOSE (orange curved pipe connecting tank to gun) ──
+      // ── FUEL TANK (big brown barrel mounted on back, pixel art style) ──
+      const tx=-22; // tank x offset (behind character)
+      // Black outline border (pixel art chunky border)
+      px(tx-2,2+yb,20,2,'#000');   // top border
+      px(tx-2,36+yb,20,2,'#000');  // bottom border
+      px(tx-2,2+yb,2,36,'#000');   // left border
+      px(tx+16,2+yb,2,36,'#000');  // right border
+      // Dark metal cap top
+      px(tx,2+yb,16,6,'#222');
+      px(tx+2,2+yb,12,4,'#3a3a3a');// cap highlight
+      px(tx+4,4+yb,8,2,'#555');    // cap sheen
+      // Brown wooden barrel body
+      px(tx,8+yb,16,28,'#5a2e0e');  // base dark brown
+      px(tx+2,8+yb,12,28,'#7a3e14');// lighter center
+      px(tx+4,10+yb,8,4,'#9B5020'); // top highlight band
+      px(tx+4,12+yb,8,2,'#AF6030'); // sheen
+      // Barrel vertical shade lines (wood grain)
+      px(tx,8+yb,2,28,'#3a1a06');
+      px(tx+14,8+yb,2,28,'#3a1a06');
+      px(tx+8,8+yb,1,28,'#6a3410');
+      // Metal strap band 1 (upper)
+      px(tx-1,15+yb,18,4,'#606060');
+      px(tx,15+yb,16,2,'#888');     // strap top highlight
+      px(tx,18+yb,16,1,'#444');     // strap bottom shadow
+      // Metal strap band 2 (lower)
+      px(tx-1,26+yb,18,4,'#606060');
+      px(tx,26+yb,16,2,'#888');
+      px(tx,29+yb,16,1,'#444');
+      // Black metal valve/connector on top-left side
+      px(tx-4,6+yb,5,10,'#222');
+      px(tx-4,6+yb,2,10,'#444');    // connector highlight
+      px(tx-4,14+yb,5,3,'#555');    // connector lower piece
+      // ── ORANGE HOSE (curved pipe from tank to gun) ──
       ctx.save();
-      ctx.strokeStyle='#CC5500';ctx.lineWidth=4;
-      ctx.beginPath();ctx.moveTo(tx+7,30+yb);ctx.quadraticCurveTo(8,36+yb,22,32+yb);ctx.stroke();
+      ctx.strokeStyle='#882200';ctx.lineWidth=6;
+      ctx.beginPath();ctx.moveTo(tx+8,36+yb);ctx.bezierCurveTo(tx+8,44+yb,18,46+yb,24,40+yb);ctx.stroke();
+      ctx.strokeStyle='#CC4400';ctx.lineWidth=4;
+      ctx.beginPath();ctx.moveTo(tx+8,36+yb);ctx.bezierCurveTo(tx+8,44+yb,18,46+yb,24,40+yb);ctx.stroke();
       ctx.strokeStyle='#FF6600';ctx.lineWidth=2;
-      ctx.beginPath();ctx.moveTo(tx+7,30+yb);ctx.quadraticCurveTo(8,36+yb,22,32+yb);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(tx+8,36+yb);ctx.bezierCurveTo(tx+8,44+yb,18,46+yb,24,40+yb);ctx.stroke();
       ctx.restore();
-      // ── GUN BODY (red/orange, boxy) ──
-      // Arm holding grip
-      px(26,28+yb,5,12,'#8B5A2B');
-      // Main red body
-      px(22,27+yb,16,14,'#CC2200');
-      px(22,27+yb,16,4,'#EE3300'); // top highlight
-      px(24,29+yb,3,4,'#AA1100'); // shadow
-      // Darker red accents
-      px(28,30+yb,4,4,'#991100');
-      px(30,28+yb,6,3,'#BB2200');
-      // Orange trigger guard loop (bottom of gun)
+      // ── ARM holding gun ──
+      px(24,28+yb,6,14,'#8B5A2B');
+      // ── GUN BODY (red/dark red, boxy pixel art style) ──
+      px(18,26+yb,20,16,'#AA1800');  // main body base
+      px(18,26+yb,20,4,'#DD2200');   // top bright red highlight
+      px(18,30+yb,4,12,'#881200');   // left shadow
+      px(34,26+yb,4,16,'#881200');   // right shadow
+      px(20,28+yb,6,4,'#CC2000');    // body detail
+      px(26,28+yb,8,3,'#EE3300');    // upper highlight strip
+      // Red accent rectangles
+      px(22,30+yb,4,6,'#FF2200');
+      px(28,32+yb,4,4,'#CC1800');
+      // ── ORANGE CIRCULAR TRIGGER GUARD (big ring, pixel art) ──
       ctx.save();
-      ctx.strokeStyle='#FF7700';ctx.lineWidth=3;
-      ctx.beginPath();ctx.moveTo(24,41+yb);ctx.quadraticCurveTo(22,48+yb,30,48+yb);ctx.quadraticCurveTo(38,48+yb,36,41+yb);ctx.stroke();
-      ctx.strokeStyle='#FFAA00';ctx.lineWidth=1;
-      ctx.beginPath();ctx.moveTo(24,41+yb);ctx.quadraticCurveTo(22,48+yb,30,48+yb);ctx.quadraticCurveTo(38,48+yb,36,41+yb);ctx.stroke();
+      ctx.strokeStyle='#441100';ctx.lineWidth=7;
+      ctx.beginPath();ctx.arc(28,46+yb,9,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle='#CC4400';ctx.lineWidth=5;
+      ctx.beginPath();ctx.arc(28,46+yb,9,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle='#FF6600';ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(28,46+yb,9,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle='#FF9900';ctx.lineWidth=1;
+      ctx.beginPath();ctx.arc(28,46+yb,9,-Math.PI*0.8,-Math.PI*0.1);ctx.stroke();// highlight arc
       ctx.restore();
-      // ── BARREL (dark gray, extends right) ──
-      px(36,29+yb,22,8,'#2a2a2a'); // main barrel tube
-      px(36,29+yb,22,2,'#444');    // top edge highlight
-      px(36,35+yb,22,2,'#111');    // bottom shadow
-      // Checkered grip section on barrel
-      for(let gi=0;gi<4;gi++){
-        px(40+gi*3,29+yb,2,4,gi%2===0?'#333':'#555');
-        px(40+gi*3,33+yb,2,4,gi%2===0?'#555':'#333');
+      // ── BARREL TUBE (dark gray, extends right) ──
+      px(36,28+yb,26,9,'#1a1a1a');  // main tube
+      px(36,28+yb,26,2,'#3a3a3a');  // top highlight
+      px(36,35+yb,26,2,'#0a0a0a');  // bottom shadow
+      // Crosshatch grip pattern on barrel
+      for(let gi=0;gi<5;gi++){
+        px(38+gi*4,28+yb,2,5,gi%2===0?'#2a2a2a':'#444');
+        px(38+gi*4,33+yb,2,4,gi%2===0?'#444':'#2a2a2a');
       }
-      // Muzzle tip
-      px(57,28+yb,5,10,'#111');
-      px(58,29+yb,3,8,'#333');
-      // ── ANIMATED FLAME (pixel art style) ──
-      const ft=Math.floor(Date.now()/80)%4;
-      // Outer orange flame
-      if(ft===0){px(62,24+yb,8,16,'#FF4500');px(66,20+yb,6,8,'#FF6600');px(70,26+yb,6,10,'#FF4500');}
-      if(ft===1){px(62,22+yb,10,18,'#FF4500');px(64,18+yb,8,10,'#FF5500');px(68,24+yb,8,12,'#FF3300');}
-      if(ft===2){px(62,25+yb,8,14,'#FF4500');px(65,21+yb,7,9,'#FF6600');px(69,27+yb,6,8,'#FF4500');}
-      if(ft===3){px(62,23+yb,10,16,'#FF5500');px(63,19+yb,8,8,'#FF4500');px(67,25+yb,8,12,'#FF3300');}
-      // Inner yellow flame
-      const ft2=Math.floor(Date.now()/80)%3;
-      if(ft2===0){px(63,27+yb,6,10,'#FFAA00');px(65,23+yb,4,6,'#FFD700');}
-      if(ft2===1){px(63,26+yb,6,11,'#FFCC00');px(64,22+yb,5,7,'#FFD700');}
-      if(ft2===2){px(64,27+yb,5,9,'#FF8C00');px(65,24+yb,4,6,'#FFAA00');}
-      // White-hot core
-      px(64,29+yb,4,5,'#FFFFAA');
+      // Muzzle end piece (dark block)
+      px(60,27+yb,6,11,'#111');
+      px(61,28+yb,4,9,'#222');
+      px(62,28+yb,2,3,'#444');// muzzle top shine
+      // ── ANIMATED FLAME (pixel art teardrop, 3 frames) ──
+      const ft=Math.floor(Date.now()/90)%3;
+      // Frame 0
+      if(ft===0){
+        px(66,22+yb,6,4,'#FF4500');   // top tip
+        px(64,26+yb,10,8,'#FF4500');  // upper body
+        px(62,30+yb,14,8,'#FF3300'); // lower body
+        px(64,34+yb,10,4,'#FF5500'); // base flare
+        px(66,26+yb,6,6,'#FFAA00'); // inner yellow upper
+        px(64,30+yb,10,6,'#FF8C00'); // inner yellow mid
+        px(66,33+yb,6,3,'#FFDD00'); // bright core
+        px(67,35+yb,4,2,'#FFFFFF'); // white hot center
+      }
+      if(ft===1){
+        px(67,20+yb,5,5,'#FF4500');
+        px(64,24+yb,12,8,'#FF4500');
+        px(62,28+yb,14,10,'#FF3300');
+        px(64,34+yb,10,4,'#FF5500');
+        px(66,24+yb,7,7,'#FFAA00');
+        px(65,30+yb,8,6,'#FF8C00');
+        px(67,33+yb,5,3,'#FFD700');
+        px(68,35+yb,3,2,'#FFFFFF');
+      }
+      if(ft===2){
+        px(66,21+yb,6,5,'#FF5500');
+        px(63,25+yb,12,9,'#FF4500');
+        px(62,30+yb,13,8,'#FF3300');
+        px(65,34+yb,8,4,'#FF5500');
+        px(65,25+yb,8,8,'#FFAA00');
+        px(64,30+yb,9,6,'#FF8C00');
+        px(66,34+yb,5,2,'#FFD700');
+        px(67,35+yb,3,2,'#FFFFFF');
+      }
       ctx.globalAlpha=1;
     }
     else if(P.weapon==='sniper'){px(28,29+y0+hO,5,10,'#8B5A2B');px(32,31+y0+hO,28,5,'#333');px(36,27+y0+hO,8,5,'#1A2A3A');px(57,31+y0+hO,4,3,'#888');}
