@@ -5551,13 +5551,15 @@ let elonScene=null;
 function spawnElonMuskNPC(){
   elonScene={
     t:0, phase:'truck',
-    truck:{x:W+200,y:GY-72,w:200,h:72,vx:-6},
-    elon:{x:W+260,y:GY-140,w:44,h:88,visible:false,phoneT:0},
+    // Timing (frames @ 60fps): truck 0-90, exit 90-150, drop 150-210, fight 210-570, ufo 570-690, rockets 690-840, done 840-900
+    truck:{x:W+220,y:GY-72,w:200,h:72,vx:-16},
+    elon:{x:0,y:GY-140,w:44,h:88,visible:false,phoneT:0},
     robots:[],
-    ufo:{x:W/2,y:-200,vy:0,active:false,beamW:0},
+    ufo:{x:W/2,y:-220,vy:0,active:false,beamW:0},
     beam:false,beamT:0,
     elonRise:0,
     rockets:[],
+    rocketsFired:false,
     done:false
   };
 }
@@ -5567,119 +5569,224 @@ function updateElonMuskNPC(){
   sc.t++;
   const t=sc.t;
 
-  // Phase: truck drives in
+  // ══ PHASE TIMINGS (15s total = 900 frames) ══
+  // 0–90   truck drives in
+  // 90–150  Elon gets out + phone call
+  // 150–210 robots fall from sky, superhero knee landing
+  // 210–570 robots run/fight (6 seconds)
+  // 570–690 UFO descends, beam abducts Elon
+  // 690–800 Elon presses remote, rockets rain
+  // 800–900 rockets explode, scene ends
+
+  // ── TRUCK DRIVES IN ──
   if(sc.phase==='truck'){
     sc.truck.x+=sc.truck.vx;
-    if(sc.truck.x<=W-sc.truck.w-40){sc.truck.vx=0;sc.phase='exit';sc.elon.visible=true;sc.elon.x=sc.truck.x+sc.truck.w+10;sc.elon.y=GY-sc.elon.h;}
+    // Skid-stop particle spray
+    if(sc.truck.vx<0&&sc.truck.x<W-sc.truck.w-44){
+      sc.truck.vx=Math.min(sc.truck.vx+1.2,0);
+      if(Math.random()<0.4)
+        particles.push({x:sc.truck.x+40+Math.random()*120,y:GY+2,
+          vx:(Math.random()-0.5)*4,vy:-Math.random()*2,life:18,color:'#888',size:5});
+    }
+    if(sc.truck.x<=W-sc.truck.w-44||t>90){
+      sc.truck.x=W-sc.truck.w-44; sc.truck.vx=0;
+      sc.elon.visible=true;
+      sc.elon.x=sc.truck.x+sc.truck.w+12;
+      sc.elon.y=GY-sc.elon.h;
+      sc.phase='exit';
+      showJuice('🚗 ELON MUSK ROLLS UP!','#1DA1F2'); shake=16;
+    }
   }
 
-  // Phase: Elon exits truck and makes call
+  // ── ELON EXITS + PHONE CALL ──
   if(sc.phase==='exit'){
     sc.elon.phoneT++;
-    if(sc.elon.phoneT>80){sc.phase='call';sc.elon.phoneT=0;}
-  }
-  if(sc.phase==='call'){
-    sc.elon.phoneT++;
-    if(sc.elon.phoneT===40){
-      // Spawn 4 robots landing from sky
+    if(sc.elon.phoneT===30) showJuice('📱 CALLING UNIT-X...','#1DA1F2');
+    if(sc.elon.phoneT>=60||t>=150){
+      sc.phase='drop';
+      // Drop 4 robots from sky with stagger
       for(let i=0;i<4;i++){
         sc.robots.push({
-          x:100+i*(W-200)/3,y:-120-i*80,vy:8+i*2,
-          w:38,h:72,state:'fall',t:0,facing:1,
-          attackCd:0,kickT:0,laserT:0,flipT:0,target:null,hit:0
+          x:60+i*(W-120)/3, y:-80-i*70, vy:9+i*1.5,
+          w:38, h:72, state:'fall', t:0, facing:1,
+          attackCd:0, kickT:0, laserT:0, flipT:0, flipVy:0, flipY:0, target:null, hit:0
         });
       }
-      sc.phase='land';
+      showJuice('🤖 UNIT-X INCOMING!','#88EEFF'); shake=10;
     }
   }
-  if(sc.phase==='land'){
-    let allLanded=true;
+
+  // ── ROBOTS FALL + HEROIC KNEE LANDING ──
+  if(sc.phase==='drop'){
+    let allKneeDone=true;
     sc.robots.forEach(r=>{
       if(r.state==='fall'){
-        allLanded=false;
-        r.y+=r.vy;r.vy=Math.min(r.vy+0.6,18);
-        if(r.y>=GY-r.h){r.y=GY-r.h;r.state='knee';r.t=0;shake=12;}
+        allKneeDone=false;
+        r.y+=r.vy; r.vy=Math.min(r.vy+0.8,22);
+        if(r.y>=GY-r.h){
+          r.y=GY-r.h; r.state='knee'; r.t=0; shake=18;
+          // Ground crack shockwave
+          for(let i=0;i<16;i++){
+            const a=i/16*Math.PI*2;
+            particles.push({x:r.x+r.w/2,y:GY-4,vx:Math.cos(a)*6,vy:Math.sin(a)*3-2,
+              life:30,color:['#CCC','#FFF','#88EEFF'][i%3],size:3+Math.random()*3});
+          }
+          // Landing slam damage
+          enemies.forEach(e=>{
+            if(Math.abs(e.x+e.w/2-(r.x+r.w/2))<110){
+              e.hp-=8; spawnParticle(e.x+e.w/2,e.y+e.h/2,'#88EEFF',10);
+              if(e.hp<=0){registerKill(e);if(Math.random()<0.15)spawnPowerup(e.x+e.w/2,e.y+e.h/2);e.x=-9999;}
+            }
+          });
+          try{tone(80,0.2,'sawtooth',0.3);}catch(e){}
+        }
       } else if(r.state==='knee'){
-        r.t++;
-        if(r.t>50){r.state='idle';r.t=0;}
-      } else {allLanded=allLanded&&true;}
+        r.t++; allKneeDone=allKneeDone&&(r.t>35);
+      }
     });
-    if(allLanded&&sc.robots.every(r=>r.state!=='fall'&&r.state!=='knee')){sc.phase='fight';}
+    if(allKneeDone){
+      sc.robots.forEach(r=>{if(r.state==='knee'){r.state='idle';r.t=0;}});
+      sc.phase='fight';
+      showJuice('🤖 UNIT-X ENGAGED! DESTROY ALL TARGETS!','#FF4500'); shake=14;
+    }
   }
+
+  // ── ROBOTS FIGHT (6 seconds) ──
   if(sc.phase==='fight'){
     sc.robots.forEach(r=>{
-      r.t++;if(r.attackCd>0)r.attackCd--;if(r.kickT>0)r.kickT--;if(r.laserT>0)r.laserT--;if(r.flipT>0)r.flipT--;
-      // Find target
-      const tgt=enemies.filter(e=>e.hp>0&&e.x>-100).sort((a,b)=>Math.abs(a.x-r.x)-Math.abs(b.x-r.x))[0];
-      if(tgt){
-        r.target=tgt;
-        const dx=tgt.x+tgt.w/2-(r.x+r.w/2);
-        r.facing=dx>0?1:-1;
-        if(r.state==='idle'){
-          r.x+=r.facing*3.5;
-          r.x=Math.max(20,Math.min(W-60,r.x));
-          if(Math.abs(dx)<70&&r.attackCd<=0){
-            // Pick random attack
+      r.t++;
+      if(r.attackCd>0) r.attackCd--;
+      if(r.kickT>0) r.kickT--;
+      if(r.laserT>0) r.laserT--;
+
+      // Flip/jump attack
+      if(r.state==='flip'){
+        r.y+=r.flipVy; r.flipVy+=0.9;
+        if(r.y>=r.flipY){
+          r.y=r.flipY; r.state='idle'; shake=8;
+          enemies.forEach(e=>{
+            if(Math.abs(e.x+e.w/2-(r.x+r.w/2))<90){
+              e.hp-=10; spawnParticle(e.x+e.w/2,e.y+e.h/2,'#88EEFF',12);
+              if(e.hp<=0){registerKill(e);if(Math.random()<0.15)spawnPowerup(e.x+e.w/2,e.y+e.h/2);e.x=-9999;}
+            }
+          });
+          if(boss){boss.hp-=5;boss.flash=8;checkBossDead&&checkBossDead();}
+        }
+        return;
+      }
+      // Kick
+      if(r.state==='kick'){
+        if(r.kickT===22){
+          const kx=r.x+(r.facing>0?r.w+22:-22);
+          enemies.forEach(e=>{
+            if(Math.abs(e.x+e.w/2-kx)<85&&Math.abs(e.y+e.h/2-(r.y+36))<60){
+              e.hp-=9; shake=8; spawnParticle(e.x+e.w/2,e.y+e.h/2,'#CCC',12);
+              if(e.hp<=0){registerKill(e);if(Math.random()<0.15)spawnPowerup(e.x+e.w/2,e.y+e.h/2);e.x=-9999;}
+            }
+          });
+          if(boss){boss.hp-=4;boss.flash=8;checkBossDead&&checkBossDead();}
+        }
+        if(r.kickT<=0) r.state='idle';
+        return;
+      }
+      // Laser eyes
+      if(r.state==='laser'){
+        if(r.laserT%5===0&&r.target){
+          const dx2=r.target.x+r.target.w/2-(r.x+r.w/2);
+          const dy2=r.target.y+r.target.h/2-(r.y+20);
+          const d2=Math.hypot(dx2,dy2)||1;
+          bullets.push({x:r.x+r.w/2,y:r.y+20,vx:dx2/d2*18,vy:dy2/d2*18,
+            dmg:6,sz:8,golden:false,flaming:false,pierce:true,
+            tnt:false,missile:false,laser:true,pierceCount:0});
+        }
+        if(r.laserT<=0) r.state='idle';
+        return;
+      }
+      // Idle — chase + attack
+      if(r.state==='idle'){
+        const tgt=enemies.filter(e=>e.hp>0&&e.x>-100)
+          .sort((a,b)=>Math.abs(a.x-(r.x+r.w/2))-Math.abs(b.x-(r.x+r.w/2)))[0];
+        if(tgt){
+          r.target=tgt;
+          const dx=tgt.x+tgt.w/2-(r.x+r.w/2);
+          r.facing=dx>0?1:-1;
+          r.x+=r.facing*5; r.x=Math.max(10,Math.min(W-r.w-10,r.x));
+          if(Math.abs(dx)<75&&r.attackCd<=0){
             const att=Math.floor(Math.random()*3);
-            if(att===0){r.state='kick';r.kickT=45;}
-            else if(att===1){r.state='laser';r.laserT=30;}
-            else{r.state='flip';r.flipT=50;r.flipVy=-10;r.flipY=r.y;}
-            r.attackCd=60;
+            if(att===0){r.state='kick';r.kickT=45;r.attackCd=50;}
+            else if(att===1){r.state='laser';r.laserT=36;r.attackCd=60;}
+            else{r.state='flip';r.flipVy=-14;r.flipY=r.y;r.attackCd=65;}
           }
+        } else {
+          r.x+=r.facing*2.5;
+          if(r.x<15||r.x>W-r.w-15) r.facing*=-1;
         }
-        if(r.state==='kick'&&r.kickT===22){
-          const kx=r.x+(r.facing>0?r.w+20:-20);
-          enemies.forEach(e=>{if(Math.abs(e.x+e.w/2-kx)<80&&Math.abs(e.y+e.h/2-r.y-36)<55){e.hp-=7;shake=8;spawnParticle(e.x+e.w/2,e.y+e.h/2,'#CCC',10);if(e.hp<=0){registerKill(e);if(Math.random()<0.15)spawnPowerup(e.x+e.w/2,e.y+e.h/2);e.x=-9999;}}});
-          if(boss){boss.hp-=3;boss.flash=8;checkBossDead&&checkBossDead();}
-        }
-        if(r.state==='kick'&&r.kickT<=0){r.state='idle';}
-        if(r.state==='laser'){
-          // Shoot laser beams every 6 frames
-          if(r.laserT%6===0&&tgt){const dx2=tgt.x+tgt.w/2-r.x-r.w/2,dy2=tgt.y+tgt.h/2-r.y-20,d=Math.hypot(dx2,dy2)||1;bullets.push({x:r.x+r.w/2,y:r.y+20,vx:dx2/d*16,vy:dy2/d*16,dmg:4,sz:10,golden:false,flaming:false,pierce:true,tnt:false,missile:false,laser:true,pierceCount:0});}
-          if(r.laserT<=0){r.state='idle';}
-        }
-        if(r.state==='flip'){
-          r.flipT--;r.y+=r.flipVy;r.flipVy+=0.7;
-          if(r.y>=r.flipY){r.y=r.flipY;r.state='idle';shake=6;}
-          // Slam damage on landing
-          if(r.state==='idle'){enemies.forEach(e=>{if(Math.abs(e.x+r.x+r.w/2)<90){e.hp-=5;spawnParticle(e.x+e.w/2,e.y+e.h/2,'#CCC',8);if(e.hp<=0){registerKill(e);e.x=-9999;}}});}
-        }
-      } else {r.state='idle';}
+      }
     });
-    // After 270 frames of fighting (4.5s), trigger UFO
-    if(sc.t>=(sc.phase==='fight'?0:9999)&&sc.robots[0]&&sc.robots[0].t>270){sc.phase='ufo';sc.ufo.active=true;sc.ufo.vy=2;}
+    // After 6s of fight → UFO comes
+    if(t>=570){ sc.phase='ufo'; sc.ufo.active=true; sc.ufo.vy=3.5; showJuice('🛸 UFO INCOMING!','#88EEFF'); shake=20; }
   }
+
+  // ── UFO DESCENDS + BEAM ABDUCTS ELON ──
   if(sc.phase==='ufo'){
-    sc.ufo.y+=sc.ufo.vy;sc.ufo.vy=Math.max(sc.ufo.vy-0.08,0);
-    if(sc.ufo.y>40){sc.ufo.y=40;sc.ufo.vy=0;sc.beam=true;}
+    sc.ufo.y+=sc.ufo.vy; sc.ufo.vy=Math.max(sc.ufo.vy-0.15,0);
+    if(sc.ufo.y>=50){ sc.ufo.y=50; sc.ufo.vy=0; sc.beam=true; }
     if(sc.beam){
-      sc.beamT++;sc.ufo.beamW=Math.min(sc.ufo.beamW+2,60);
-      sc.elonRise+=0.6;
-      if(sc.elonRise>150){sc.phase='button';}
+      sc.beamT++; sc.ufo.beamW=Math.min(sc.ufo.beamW+3,70);
+      sc.elonRise+=1.8;
+      // Sparkle in beam
+      if(sc.beamT%4===0)
+        particles.push({x:sc.elon.x+sc.elon.w/2+(Math.random()-0.5)*sc.ufo.beamW,
+          y:GY-sc.elonRise-Math.random()*60,
+          vx:(Math.random()-0.5)*2,vy:-1-Math.random()*2,
+          life:20,color:['#88EEFF','#AAFFFF','#FFF'][Math.floor(Math.random()*3)],size:3});
+      if(sc.elonRise>160){ sc.phase='button'; sc.beamT=0; showJuice('🔴 ELON PRESSES THE BUTTON!','#FF2200'); shake=12; }
     }
   }
+
+  // ── ELON PRESSES REMOTE → ROCKETS RAIN DOWN ──
   if(sc.phase==='button'){
-    sc.elonRise+=0.3;sc.beamT++;
-    if(sc.beamT%20===0&&sc.beamT<80){
-      // Fire rockets
-      const tx=60+Math.random()*(W-120);
-      sc.rockets.push({x:tx,y:-40,vy:16,tx,done:false});
+    sc.beamT++;
+    sc.elonRise+=0.4;
+    if(!sc.rocketsFired&&sc.beamT>10){
+      sc.rocketsFired=true;
+      // Fire 8 rockets spread across screen
+      for(let ri=0;ri<8;ri++){
+        const tx=40+ri*(W-80)/7;
+        sc.rockets.push({x:tx+((Math.random()-0.5)*40),y:-60-ri*15,vy:14+Math.random()*6,tx,done:false});
+      }
     }
-    if(sc.beamT>=80){sc.phase='done';}
+    if(sc.beamT>=100){ sc.phase='done'; }
   }
-  // Update rockets
+
+  // ── UPDATE ROCKETS ──
   sc.rockets.forEach(r=>{
-    if(r.done)return;
+    if(r.done) return;
     r.y+=r.vy;
-    if(r.y>=GY-20){
-      r.done=true;shake=18;sfxExplode();
-      for(let j=0;j<28;j++)particles.push({x:r.tx,y:GY-20,vx:(Math.random()-0.5)*14,vy:-Math.random()*10-2,life:45+Math.random()*20,color:['#FF4500','#FF8C00','#FFD700'][j%3],size:4+Math.random()*5});
-      enemies.forEach(e=>{if(Math.abs(e.x+e.w/2-r.tx)<130){e.hp-=15;spawnParticle(e.x+e.w/2,e.y+e.h/2,'#FF4500',12);if(e.hp<=0){registerKill(e);if(Math.random()<0.2)spawnPowerup(e.x+e.w/2,e.y+e.h/2);e.x=-9999;}}});
-      if(boss&&Math.abs(boss.x+boss.w/2-r.tx)<140){boss.hp-=6;boss.flash=10;checkBossDead&&checkBossDead();}
+    // Smoke trail
+    if(Math.random()<0.5)
+      particles.push({x:r.x+(Math.random()-0.5)*8,y:r.y+14,vx:(Math.random()-0.5)*2,vy:Math.random()*2,life:14,color:'#888',size:5+Math.random()*3});
+    if(r.y>=GY-24){
+      r.done=true; shake=20; sfxExplode();
+      for(let j=0;j<32;j++)
+        particles.push({x:r.tx,y:GY-20,vx:(Math.random()-0.5)*16,vy:-Math.random()*12-3,
+          life:50+Math.random()*20,color:['#FF4500','#FF8C00','#FFD700','#FFF'][j%4],size:4+Math.random()*6});
+      enemies.forEach(e=>{
+        if(Math.abs(e.x+e.w/2-r.tx)<140){
+          e.hp-=18; spawnParticle(e.x+e.w/2,e.y+e.h/2,'#FF4500',14);
+          if(e.hp<=0){registerKill(e);if(Math.random()<0.22)spawnPowerup(e.x+e.w/2,e.y+e.h/2);e.x=-9999;}
+        }
+      });
+      if(boss&&Math.abs(boss.x+boss.w/2-r.tx)<150){boss.hp-=8;boss.flash=10;checkBossDead&&checkBossDead();}
     }
   });
   sc.rockets=sc.rockets.filter(r=>!r.done);
-  if(sc.phase==='done'&&sc.rockets.length===0){elonScene=null;showJuice('ELON MUSK: OUT!','#1DA1F2');}
+
+  if(sc.phase==='done'&&sc.rockets.length===0){
+    elonScene=null;
+    showJuice('🤖 UNIT-X: MISSION COMPLETE! 🛸','#1DA1F2'); shake=18;
+    try{tone(440,0.1,'square',0.2);tone(880,0.18,'square',0.15,0.08);}catch(e){}
+  }
 }
 function drawElonMuskNPC(){
   if(!elonScene) return;
